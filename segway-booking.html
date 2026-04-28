@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>סגווי טיולים | הזמנת טיול</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;600;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e0f;
+    --surface: #111618;
+    --surface2: #161d1f;
+    --accent: #00e5a0;
+    --accent2: #00b87a;
+    --accent-glow: rgba(0,229,160,0.15);
+    --text: #e8f0ee;
+    --text-muted: #6b8a82;
+    --border: rgba(0,229,160,0.12);
+    --danger: #ff4d6d;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Heebo', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated background */
+  .bg-grid {
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,160,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,160,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .bg-glow {
+    position: fixed;
+    width: 600px;
+    height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(0,229,160,0.06) 0%, transparent 70%);
+    top: -200px;
+    left: -200px;
+    pointer-events: none;
+    z-index: 0;
+    animation: drift 8s ease-in-out infinite alternate;
+  }
+
+  @keyframes drift {
+    to { transform: translate(100px, 80px); }
+  }
+
+  /* Header */
+  header {
+    position: relative;
+    z-index: 10;
+    padding: 24px 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+    background: rgba(10,14,15,0.8);
+    position: sticky;
+    top: 0;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .logo-icon {
+    width: 42px;
+    height: 42px;
+    background: var(--accent);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+  }
+
+  .logo-text {
+    font-weight: 900;
+    font-size: 20px;
+    letter-spacing: -0.5px;
+  }
+
+  .logo-text span {
+    color: var(--accent);
+  }
+
+  .header-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 4px 12px;
+    border-radius: 20px;
+    letter-spacing: 1px;
+  }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 60px 20px 40px;
+  }
+
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--accent-glow);
+    border: 1px solid var(--border);
+    color: var(--accent);
+    font-size: 13px;
+    padding: 6px 16px;
+    border-radius: 20px;
+    margin-bottom: 24px;
+    animation: fadeDown 0.6s ease both;
+  }
+
+  .hero h1 {
+    font-size: clamp(36px, 6vw, 64px);
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: -2px;
+    margin-bottom: 16px;
+    animation: fadeDown 0.6s ease 0.1s both;
+  }
+
+  .hero h1 .highlight {
+    color: var(--accent);
+    position: relative;
+  }
+
+  .hero p {
+    font-size: 17px;
+    color: var(--text-muted);
+    max-width: 500px;
+    margin: 0 auto;
+    line-height: 1.6;
+    animation: fadeDown 0.6s ease 0.2s both;
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Steps indicator */
+  .steps-bar {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    margin: 40px auto 50px;
+    max-width: 500px;
+    padding: 0 20px;
+    animation: fadeDown 0.6s ease 0.3s both;
+  }
+
+  .step-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+    position: relative;
+  }
+
+  .step-item:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    top: 18px;
+    left: -50%;
+    width: 100%;
+    height: 2px;
+    background: var(--border);
+    z-index: -1;
+    transition: background 0.5s ease;
+  }
+
+  .step-item.done:not(:last-child)::after,
+  .step-item.active:not(:last-child)::after {
+    background: var(--accent);
+  }
+
+  .step-circle {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: 'Space Mono', monospace;
+    transition: all 0.3s ease;
+    color: var(--text-muted);
+  }
+
+  .step-item.active .step-circle {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+    box-shadow: 0 0 20px rgba(0,229,160,0.4);
+  }
+
+  .step-item.done .step-circle {
+    background: var(--accent2);
+    border-color: var(--accent2);
+    color: var(--bg);
+  }
+
+  .step-label {
+    font-size: 11px;
+    margin-top: 8px;
+    color: var(--text-muted);
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    transition: color 0.3s;
+  }
+
+  .step-item.active .step-label { color: var(--accent); }
+  .step-item.done .step-label { color: var(--accent2); }
+
+  /* Main form container */
+  .form-wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 0 20px 60px;
+  }
+
+  /* Form panels */
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 40px;
+    display: none;
+    animation: panelIn 0.4s ease both;
+  }
+
+  .panel.active { display: block; }
+
+  @keyframes panelIn {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .panel-title {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    letter-spacing: -0.5px;
+  }
+
+  .panel-subtitle {
+    font-size: 14px;
+    color: var(--text-muted);
+    margin-bottom: 32px;
+  }
+
+  /* Route cards */
+  .routes-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 32px;
+  }
+
+  .route-card {
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .route-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--accent-glow);
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+
+  .route-card:hover { border-color: rgba(0,229,160,0.3); transform: translateY(-2px); }
+  .route-card:hover::before { opacity: 1; }
+
+  .route-card.selected {
+    border-color: var(--accent);
+    background: rgba(0,229,160,0.05);
+  }
+
+  .route-card.selected::before { opacity: 1; }
+
+  .route-emoji { font-size: 28px; margin-bottom: 10px; display: block; }
+
+  .route-name {
+    font-size: 16px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+
+  .route-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.5;
+    margin-bottom: 12px;
+  }
+
+  .route-meta {
+    display: flex;
+    gap: 10px;
+  }
+
+  .route-tag {
+    font-size: 11px;
+    font-family: 'Space Mono', monospace;
+    background: rgba(0,229,160,0.08);
+    color: var(--accent);
+    padding: 3px 8px;
+    border-radius: 6px;
+    border: 1px solid rgba(0,229,160,0.15);
+  }
+
+  .selected-check {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    width: 22px;
+    height: 22px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    opacity: 0;
+    transform: scale(0);
+    transition: all 0.2s;
+    color: var(--bg);
+    font-weight: bold;
+  }
+
+  .route-card.selected .selected-check { opacity: 1; transform: scale(1); }
+
+  /* Form fields */
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .field-row.full { grid-template-columns: 1fr; }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.3px;
+  }
+
+  input, select, textarea {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    color: var(--text);
+    font-family: 'Heebo', sans-serif;
+    font-size: 15px;
+    padding: 13px 16px;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    width: 100%;
+    direction: rtl;
+  }
+
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(0,229,160,0.1);
+  }
+
+  input::placeholder { color: var(--text-muted); opacity: 0.6; }
+
+  select option { background: var(--surface2); }
+
+  textarea { resize: none; min-height: 90px; }
+
+  /* Picker */
+  .qty-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .qty-label {
+    flex: 1;
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .qty-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 400;
+  }
+
+  .qty-ctrl {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .qty-btn {
+    width: 40px;
+    height: 40px;
+    background: none;
+    border: none;
+    color: var(--accent);
+    font-size: 20px;
+    cursor: pointer;
+    transition: background 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .qty-btn:hover { background: var(--accent-glow); }
+
+  .qty-val {
+    width: 40px;
+    text-align: center;
+    font-weight: 700;
+    font-family: 'Space Mono', monospace;
+    font-size: 16px;
+  }
+
+  /* Summary card */
+  .summary-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+
+  .summary-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-muted);
+    letter-spacing: 0.5px;
+    margin-bottom: 16px;
+    text-transform: uppercase;
+  }
+
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+
+  .summary-row:last-child { border-bottom: none; }
+  .summary-row .val { font-weight: 600; }
+
+  .summary-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 2px solid var(--accent);
+  }
+
+  .summary-total .label { font-size: 16px; font-weight: 700; }
+
+  .summary-total .price {
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+  }
+
+  /* Buttons */
+  .btn-primary {
+    width: 100%;
+    padding: 16px 24px;
+    background: var(--accent);
+    color: var(--bg);
+    border: none;
+    border-radius: 14px;
+    font-family: 'Heebo', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+    position: relative;
+    overflow: hidden;
+    margin-top: 8px;
+  }
+
+  .btn-primary::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(rgba(255,255,255,0.1), transparent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(0,229,160,0.35);
+  }
+
+  .btn-primary:hover::after { opacity: 1; }
+  .btn-primary:active { transform: translateY(0); }
+
+  .btn-back {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    border-radius: 14px;
+    padding: 13px 24px;
+    font-family: 'Heebo', sans-serif;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all 0.2s;
+    width: 100%;
+    margin-top: 10px;
+  }
+
+  .btn-back:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Error message */
+  .error-msg {
+    color: var(--danger);
+    font-size: 12px;
+    margin-top: 4px;
+    display: none;
+  }
+
+  .field.has-error input,
+  .field.has-error select {
+    border-color: var(--danger);
+  }
+
+  .field.has-error .error-msg { display: block; }
+
+  /* Success screen */
+  .success-panel {
+    text-align: center;
+    padding: 60px 40px;
+  }
+
+  .success-icon {
+    width: 80px;
+    height: 80px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    margin: 0 auto 28px;
+    box-shadow: 0 0 50px rgba(0,229,160,0.4);
+    animation: pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+
+  @keyframes pop {
+    from { transform: scale(0); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+
+  .success-title {
+    font-size: 30px;
+    font-weight: 900;
+    margin-bottom: 12px;
+    letter-spacing: -1px;
+  }
+
+  .success-sub {
+    color: var(--text-muted);
+    font-size: 16px;
+    line-height: 1.6;
+    max-width: 380px;
+    margin: 0 auto 36px;
+  }
+
+  .booking-code {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--surface2);
+    border: 1px solid var(--accent);
+    border-radius: 14px;
+    padding: 16px 28px;
+    margin-bottom: 32px;
+  }
+
+  .booking-code .label {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .booking-code .code {
+    font-family: 'Space Mono', monospace;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 3px;
+  }
+
+  .success-note {
+    font-size: 13px;
+    color: var(--text-muted);
+    background: var(--surface2);
+    border-radius: 12px;
+    padding: 14px 20px;
+    line-height: 1.5;
+  }
+
+  /* Info chips */
+  .info-chips {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .chip span { color: var(--accent); }
+
+  /* Time slots */
+  .time-slots {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+
+  .time-slot {
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: 'Space Mono', monospace;
+  }
+
+  .time-slot:hover { border-color: rgba(0,229,160,0.3); }
+
+  .time-slot.selected {
+    border-color: var(--accent);
+    background: rgba(0,229,160,0.06);
+    color: var(--accent);
+    box-shadow: 0 0 16px rgba(0,229,160,0.15);
+  }
+
+  .time-slot.unavailable {
+    opacity: 0.35;
+    cursor: not-allowed;
+    text-decoration: line-through;
+  }
+
+  @media (max-width: 600px) {
+    .routes-grid { grid-template-columns: 1fr; }
+    .field-row { grid-template-columns: 1fr; }
+    .time-slots { grid-template-columns: repeat(2, 1fr); }
+    header { padding: 16px 20px; }
+    .panel { padding: 24px 20px; }
+    .hero { padding: 40px 20px 30px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon">🛴</div>
+    <div class="logo-text">סגווי <span>טיולים</span></div>
+  </div>
+  <div class="header-badge">הזמנה מקוונת</div>
+</header>
+
+<div class="hero">
+  <div class="hero-tag">⚡ אישור מיידי · ביטול חינם 24 שעות לפני</div>
+  <h1>הזמינו את<br><span class="highlight">חוויית הסגווי</span></h1>
+  <p>בחרו מסלול, תאריך ומלאו פרטים — נאשר את ההזמנה בווצאפ תוך דקות</p>
+</div>
+
+<!-- Steps -->
+<div class="steps-bar">
+  <div class="step-item active" id="step1">
+    <div class="step-circle">1</div>
+    <div class="step-label">מסלול</div>
+  </div>
+  <div class="step-item" id="step2">
+    <div class="step-circle">2</div>
+    <div class="step-label">תאריך</div>
+  </div>
+  <div class="step-item" id="step3">
+    <div class="step-circle">3</div>
+    <div class="step-label">פרטים</div>
+  </div>
+  <div class="step-item" id="step4">
+    <div class="step-circle">4</div>
+    <div class="step-label">אישור</div>
+  </div>
+</div>
+
+<div class="form-wrap">
+
+  <!-- Panel 1: Route selection -->
+  <div class="panel active" id="panel1">
+    <div class="panel-title">בחרו מסלול</div>
+    <div class="panel-subtitle">כל המסלולים כוללים ציוד בטיחות וליווי מדריך מוסמך</div>
+
+    <div class="routes-grid">
+      <div class="route-card" onclick="selectRoute(this, 'old-city', 'העיר העתיקה', 89)">
+        <div class="selected-check">✓</div>
+        <span class="route-emoji">🏛️</span>
+        <div class="route-name">העיר העתיקה</div>
+        <div class="route-desc">טיול היסטורי דרך הרחובות הצרים והאתרים המרתקים</div>
+        <div class="route-meta">
+          <span class="route-tag">90 דק'</span>
+          <span class="route-tag">₪89/אדם</span>
+        </div>
+      </div>
+
+      <div class="route-card" onclick="selectRoute(this, 'beach', 'שדרות הים', 79)">
+        <div class="selected-check">✓</div>
+        <span class="route-emoji">🌊</span>
+        <div class="route-name">שדרות הים</div>
+        <div class="route-desc">לאורך קו החוף עם נוף פתוח לים ואוויר ים רענן</div>
+        <div class="route-meta">
+          <span class="route-tag">60 דק'</span>
+          <span class="route-tag">₪79/אדם</span>
+        </div>
+      </div>
+
+      <div class="route-card" onclick="selectRoute(this, 'park', 'הפארק הלאומי', 99)">
+        <div class="selected-check">✓</div>
+        <span class="route-emoji">🌿</span>
+        <div class="route-name">הפארק הלאומי</div>
+        <div class="route-desc">שבילים ירוקים, טבע פתוח ונוף עוצר נשימה</div>
+        <div class="route-meta">
+          <span class="route-tag">120 דק'</span>
+          <span class="route-tag">₪99/אדם</span>
+        </div>
+      </div>
+
+      <div class="route-card" onclick="selectRoute(this, 'night', 'טיול לילה ✨', 109)">
+        <div class="selected-check">✓</div>
+        <span class="route-emoji">🌙</span>
+        <div class="route-name">טיול לילה ✨</div>
+        <div class="route-desc">חוויה מיוחדת עם תאורה וצלילי לילה — חד פעמי!</div>
+        <div class="route-meta">
+          <span class="route-tag">90 דק'</span>
+          <span class="route-tag">₪109/אדם</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="route-error" style="color:var(--danger);font-size:13px;margin-bottom:16px;display:none;">⚠️ יש לבחור מסלול להמשך</div>
+
+    <div class="qty-row">
+      <div>
+        <div class="qty-label">מספר משתתפים</div>
+        <div class="qty-sub" style="font-size:12px;color:var(--text-muted);margin-top:2px;">מינימום גיל 14 · משקל עד 120 ק"ג</div>
+      </div>
+      <div class="qty-ctrl">
+        <button class="qty-btn" onclick="changeQty(-1)">−</button>
+        <div class="qty-val" id="qty-display">2</div>
+        <button class="qty-btn" onclick="changeQty(1)">+</button>
+      </div>
+    </div>
+
+    <button class="btn-primary" onclick="goToStep(2)">המשך לבחירת תאריך ←</button>
+  </div>
+
+  <!-- Panel 2: Date & Time -->
+  <div class="panel" id="panel2">
+    <div class="panel-title">תאריך ושעה</div>
+    <div class="panel-subtitle">בחרו מתי תרצו להגיע</div>
+
+    <div class="field-row">
+      <div class="field" id="field-date">
+        <label>תאריך</label>
+        <input type="date" id="date-input" min="">
+        <div class="error-msg">נא לבחור תאריך</div>
+      </div>
+      <div class="field">
+        <label>שעת פגישה</label>
+        <div class="time-slots" id="time-slots-container" style="grid-column:1/-1;margin-top:4px"></div>
+      </div>
+    </div>
+
+    <div id="time-error" style="color:var(--danger);font-size:13px;margin-bottom:16px;display:none;">⚠️ יש לבחור שעה</div>
+
+    <div class="info-chips">
+      <div class="chip">📍 <span>נקודת מפגש:</span> כיכר הרצל</div>
+      <div class="chip">🅿️ <span>חניה:</span> חינם בסמוך</div>
+      <div class="chip">⏱️ <span>הגעה מוקדמת:</span> 10 דק'</div>
+    </div>
+
+    <button class="btn-primary" onclick="goToStep(3)">המשך לפרטים אישיים ←</button>
+    <button class="btn-back" onclick="goToStep(1)">→ חזרה</button>
+  </div>
+
+  <!-- Panel 3: Personal details -->
+  <div class="panel" id="panel3">
+    <div class="panel-title">פרטים אישיים</div>
+    <div class="panel-subtitle">לשם אישור ההזמנה ויצירת קשר</div>
+
+    <div class="field-row">
+      <div class="field" id="field-fname">
+        <label>שם פרטי</label>
+        <input type="text" id="fname" placeholder="ישראל">
+        <div class="error-msg">שדה חובה</div>
+      </div>
+      <div class="field" id="field-lname">
+        <label>שם משפחה</label>
+        <input type="text" id="lname" placeholder="ישראלי">
+        <div class="error-msg">שדה חובה</div>
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div class="field" id="field-phone">
+        <label>מספר טלפון (ווצאפ)</label>
+        <input type="tel" id="phone" placeholder="050-1234567">
+        <div class="error-msg">נא להזין מספר תקין</div>
+      </div>
+      <div class="field">
+        <label>אימייל (לאישור)</label>
+        <input type="email" id="email" placeholder="israel@email.com">
+      </div>
+    </div>
+
+    <div class="field-row full">
+      <div class="field">
+        <label>הערות מיוחדות (אופציונלי)</label>
+        <textarea id="notes" placeholder="ילדים? מוגבלויות? חגיגה מיוחדת? ספרו לנו..."></textarea>
+      </div>
+    </div>
+
+    <button class="btn-primary" onclick="goToStep(4)">להסכום הסופי ←</button>
+    <button class="btn-back" onclick="goToStep(2)">→ חזרה</button>
+  </div>
+
+  <!-- Panel 4: Summary & confirm -->
+  <div class="panel" id="panel4">
+    <div class="panel-title">סיכום הזמנה</div>
+    <div class="panel-subtitle">בדקו את הפרטים לפני האישור</div>
+
+    <div class="summary-card">
+      <div class="summary-title">פרטי הטיול</div>
+      <div class="summary-row"><span>מסלול</span><span class="val" id="sum-route">—</span></div>
+      <div class="summary-row"><span>תאריך</span><span class="val" id="sum-date">—</span></div>
+      <div class="summary-row"><span>שעה</span><span class="val" id="sum-time">—</span></div>
+      <div class="summary-row"><span>משתתפים</span><span class="val" id="sum-qty">—</span></div>
+      <div class="summary-row"><span>שם</span><span class="val" id="sum-name">—</span></div>
+      <div class="summary-row"><span>טלפון</span><span class="val" id="sum-phone">—</span></div>
+    </div>
+
+    <div class="summary-total">
+      <div class="label">סה"כ לתשלום</div>
+      <div class="price" id="sum-total">₪0</div>
+    </div>
+
+    <button class="btn-primary" onclick="submitBooking()" style="margin-top:24px">✅ אשרו הזמנה ושלחו</button>
+    <button class="btn-back" onclick="goToStep(3)">→ חזרה לעריכה</button>
+  </div>
+
+  <!-- Panel 5: Success -->
+  <div class="panel" id="panel5">
+    <div class="success-panel">
+      <div class="success-icon">✓</div>
+      <div class="success-title">ההזמנה אושרה! 🎉</div>
+      <div class="success-sub">קיבלנו את הבקשה שלכם. נשלח אישור בווצאפ תוך מספר דקות.</div>
+      <div class="booking-code">
+        <div>
+          <div class="label">קוד הזמנה</div>
+          <div class="code" id="booking-code-display">—</div>
+        </div>
+      </div>
+      <div class="success-note">
+        📱 שמרו את הקוד הזה.<br>
+        נציג שלנו יצור איתכם קשר בווצאפ לאישור הסופי ופרטי תשלום.<br><br>
+        שאלות? <strong>050-111-2222</strong>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // State
+  let state = {
+    route: null,
+    routeName: '',
+    pricePerPerson: 0,
+    qty: 2,
+    date: '',
+    time: '',
+    step: 1
+  };
+
+  const timeOptions = ['09:00','10:00','11:00','12:00','14:00','15:00','16:00','17:00','18:30','20:00'];
+  const unavailable = ['12:00','17:00'];
+
+  // Init date min
+  const today = new Date();
+  const tomorrow = new Date(today);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+  document.getElementById('date-input').min = tomorrow.toISOString().split('T')[0];
+
+  // Render time slots
+  function renderTimeSlots() {
+    const container = document.getElementById('time-slots-container');
+    container.innerHTML = '';
+    timeOptions.forEach(t => {
+      const div = document.createElement('div');
+      div.className = 'time-slot' + (unavailable.includes(t) ? ' unavailable' : '') + (state.time === t ? ' selected' : '');
+      div.textContent = t;
+      if (!unavailable.includes(t)) {
+        div.onclick = () => {
+          state.time = t;
+          document.getElementById('time-error').style.display = 'none';
+          renderTimeSlots();
+        };
+      }
+      container.appendChild(div);
+    });
+  }
+
+  renderTimeSlots();
+
+  function selectRoute(el, id, name, price) {
+    document.querySelectorAll('.route-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    state.route = id;
+    state.routeName = name;
+    state.pricePerPerson = price;
+    document.getElementById('route-error').style.display = 'none';
+  }
+
+  function changeQty(d) {
+    state.qty = Math.max(1, Math.min(20, state.qty + d));
+    document.getElementById('qty-display').textContent = state.qty;
+  }
+
+  function goToStep(n) {
+    // Validate current step
+    if (n > state.step) {
+      if (state.step === 1) {
+        if (!state.route) {
+          document.getElementById('route-error').style.display = 'block';
+          return;
+        }
+      }
+      if (state.step === 2) {
+        const dateVal = document.getElementById('date-input').value;
+        let ok = true;
+        if (!dateVal) {
+          document.getElementById('field-date').classList.add('has-error');
+          ok = false;
+        } else {
+          document.getElementById('field-date').classList.remove('has-error');
+          state.date = dateVal;
+        }
+        if (!state.time) {
+          document.getElementById('time-error').style.display = 'block';
+          ok = false;
+        }
+        if (!ok) return;
+      }
+      if (state.step === 3) {
+        const fname = document.getElementById('fname').value.trim();
+        const lname = document.getElementById('lname').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+        let ok = true;
+        if (!fname) { document.getElementById('field-fname').classList.add('has-error'); ok = false; }
+        else document.getElementById('field-fname').classList.remove('has-error');
+        if (!lname) { document.getElementById('field-lname').classList.add('has-error'); ok = false; }
+        else document.getElementById('field-lname').classList.remove('has-error');
+        if (!phone || phone.replace(/\D/g,'').length < 9) {
+          document.getElementById('field-phone').classList.add('has-error'); ok = false;
+        } else document.getElementById('field-phone').classList.remove('has-error');
+        if (!ok) return;
+
+        // Fill summary
+        const d = new Date(state.date + 'T12:00:00');
+        const dateStr = d.toLocaleDateString('he-IL', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+        document.getElementById('sum-route').textContent = state.routeName;
+        document.getElementById('sum-date').textContent = dateStr;
+        document.getElementById('sum-time').textContent = state.time;
+        document.getElementById('sum-qty').textContent = state.qty + ' משתתפים';
+        document.getElementById('sum-name').textContent = fname + ' ' + lname;
+        document.getElementById('sum-phone').textContent = phone;
+        document.getElementById('sum-total').textContent = '₪' + (state.qty * state.pricePerPerson).toLocaleString();
+      }
+    }
+
+    // Update steps
+    for (let i = 1; i <= 4; i++) {
+      const el = document.getElementById('step' + i);
+      el.classList.remove('active','done');
+      if (i < n) el.classList.add('done');
+      else if (i === n) el.classList.add('active');
+    }
+
+    // Show panels
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel' + n).classList.add('active');
+
+    state.step = n;
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  }
+
+  function submitBooking() {
+    const code = 'SGW-' + Math.random().toString(36).substring(2,6).toUpperCase();
+    document.getElementById('booking-code-display').textContent = code;
+
+    // Hide step indicators for success
+    document.querySelectorAll('.step-item').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.step-item').forEach(s => s.classList.add('done'));
+
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('panel5').classList.add('active');
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  }
+
+  // Date input: re-render time slots if needed
+  document.getElementById('date-input').addEventListener('change', function() {
+    state.date = this.value;
+    state.time = '';
+    renderTimeSlots();
+  });
+</script>
+</body>
+</html>
